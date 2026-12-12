@@ -1,0 +1,470 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KARKA - இலக்கணம் இனி எளிது</title>
+
+<style>
+* { box-sizing:border-box; }
+
+body {
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef5ff;
+ color:#174a91;
+ text-align:center;
+}
+
+header {
+ background:#174a91;
+ color:white;
+ padding:22px;
+}
+
+header h1 {font-size:38px;margin:5px;}
+
+.book {font-size:75px;margin:20px;}
+
+.caption {
+ font-size:28px;
+ font-weight:bold;
+ color:#174a91;
+}
+
+.container {
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:15px;
+ padding:20px;
+}
+
+.card {
+ background:white;
+ width:210px;
+ padding:25px 10px;
+ border-radius:15px;
+ box-shadow:0 3px 12px #bdcde3;
+ cursor:pointer;
+ font-size:20px;
+ font-weight:bold;
+}
+
+.card:hover {
+ background:#174a91;
+ color:white;
+}
+
+.quiz-box {
+ background:white;
+ max-width:650px;
+ margin:20px auto;
+ padding:25px;
+ border-radius:15px;
+ box-shadow:0 3px 12px #bdcde3;
+}
+
+.question {
+ font-size:21px;
+ font-weight:bold;
+ margin:25px 0;
+}
+
+.option {
+ display:block;
+ width:100%;
+ padding:14px;
+ margin:12px 0;
+ border:2px solid #174a91;
+ border-radius:10px;
+ background:#eaf2ff;
+ color:#174a91;
+ font-size:17px;
+ cursor:pointer;
+}
+
+.option:hover:not(:disabled) {
+ background:#174a91;
+ color:white;
+}
+
+.option:disabled {cursor:default;}
+
+.correct {
+ background:#b8edc5 !important;
+ color:#075b20 !important;
+ border-color:green;
+}
+
+.wrong {
+ background:#ffd1d1 !important;
+ color:#8b0000 !important;
+ border-color:red;
+}
+
+.mainbtn {
+ background:#174a91;
+ color:white;
+ padding:13px 25px;
+ border:0;
+ border-radius:8px;
+ font-size:17px;
+ cursor:pointer;
+ margin:10px;
+}
+
+#quizSection {display:none;}
+
+#feedback {
+ font-size:18px;
+ font-weight:bold;
+}
+
+#result {
+ font-size:25px;
+ font-weight:bold;
+ margin:20px;
+}
+
+footer {
+ background:#174a91;
+ color:white;
+ padding:15px;
+ margin-top:30px;
+}
+
+@media(max-width:600px) {
+ .quiz-box {margin:15px;padding:18px;}
+ .card {width:85%;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>KARKA</h1>
+<p>தமிழ் இலக்கணக் கற்றல் இணையதளம்</p>
+</header>
+
+<div id="home">
+
+<div class="book">📖</div>
+
+<div class="caption">இலக்கணம் இனி எளிது!</div>
+
+<p>தமிழைக் கற்போம்! தமிழால் உயர்வோம்!</p>
+
+<h2>ஐந்து இலக்கணப் பிரிவுகள்</h2>
+
+<div class="container">
+
+<div class="card" onclick="startQuiz(0)">
+📘<br><br>எழுத்திலக்கணம்
+</div>
+
+<div class="card" onclick="startQuiz(1)">
+📗<br><br>சொல்லிலக்கணம்
+</div>
+
+<div class="card" onclick="startQuiz(2)">
+📙<br><br>பொருளிலக்கணம்
+</div>
+
+<div class="card" onclick="startQuiz(3)">
+📕<br><br>யாப்பிலக்கணம்
+</div>
+
+<div class="card" onclick="startQuiz(4)">
+📒<br><br>அணியிலக்கணம்
+</div>
+
+</div>
+</div>
+
+<div id="quizSection">
+
+<div class="quiz-box">
+
+<h2 id="sectionTitle"></h2>
+
+<p id="progress"></p>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+<p id="feedback"></p>
+
+<button class="mainbtn" id="nextBtn"
+onclick="nextQuestion()" hidden>
+அடுத்த வினா
+</button>
+
+<div id="result"></div>
+
+<button class="mainbtn" id="restartBtn"
+onclick="restartQuiz()" hidden>
+மீண்டும் தேர்வு எழுதுக
+</button>
+
+<button class="mainbtn"
+onclick="goHome()">
+முகப்புப் பக்கம்
+</button>
+
+</div>
+</div>
+
+<footer>
+KARKA - இலக்கணம் இனி எளிது!
+</footer>
+
+<script>
+
+const sections = [
+
+{
+name:"எழுத்திலக்கணம்",
+questions:[
+
+["தமிழ் எழுத்துக்கள் மொத்தம் எத்தனை?",["216","247","30","12"],1],
+["உயிரெழுத்துக்கள் எத்தனை?",["12","18","30","216"],0],
+["மெய்யெழுத்துக்கள் எத்தனை?",["12","18","30","247"],1],
+["ஆய்த எழுத்து எது?",["அ","க்","ஃ","இ"],2],
+["குறில் எழுத்துக்கள் எத்தனை?",["5","7","10","12"],0],
+["நெடில் எழுத்துக்கள் எத்தனை?",["5","7","8","10"],1],
+["வல்லின எழுத்துக்கள் எத்தனை?",["5","6","7","8"],1],
+["மெல்லின எழுத்துக்கள் எத்தனை?",["5","6","7","8"],1],
+["இடையின எழுத்துக்கள் எத்தனை?",["4","5","6","7"],2],
+["உயிர்மெய் எழுத்துக்கள் எத்தனை?",["216","247","30","18"],0],
+["முதல் எழுத்துக்கள் எத்தனை?",["12","18","30","247"],2],
+["சார்பெழுத்துக்கள் எத்தனை?",["10","12","18","30"],0],
+["வல்லின எழுத்துகளில் ஒன்று எது?",["ங்","ஞ்","க்","ய்"],2],
+["மெல்லின எழுத்துகளில் ஒன்று எது?",["ட்","ப்","ம்","ற்"],2],
+["இடையின எழுத்துகளில் ஒன்று எது?",["ல்","க்","ச்","த்"],0]
+
+]
+},
+
+{
+name:"சொல்லிலக்கணம்",
+questions:[
+
+["சொல் என்பது எதைக் குறிக்கும்?",["ஒலி மட்டும்","பொருள் தரும் எழுத்துத் தொகுதி","எழுத்து மட்டும்","சொற்றொடர்"],1],
+["தமிழில் சொற்களின் வகைகள் எத்தனை?",["2","3","4","5"],2],
+["சொற்களின் நான்கு வகைகளில் ஒன்று எது?",["பெயர்ச்சொல்","எழுத்து","அசை","தளை"],0],
+["ஒரு பொருளின் பெயரைக் குறிக்கும் சொல் எது?",["வினைச்சொல்","பெயர்ச்சொல்","இடைச்சொல்","உரிச்சொல்"],1],
+["செயலைக் குறிக்கும் சொல் எது?",["பெயர்ச்சொல்","வினைச்சொல்","உரிச்சொல்","இடைச்சொல்"],1],
+["வேற்றுமைகள் மொத்தம் எத்தனை?",["6","7","8","10"],2],
+["காலங்கள் எத்தனை வகைப்படும்?",["2","3","4","5"],1],
+["முக்காலங்களில் ஒன்று எது?",["நிகழ்காலம்","உயர்காலம்","இடைக்காலம்","முதற்காலம்"],0],
+["திணை எத்தனை வகைப்படும்?",["2","3","4","5"],0],
+["பால் எத்தனை வகைப்படும்?",["2","3","4","5"],3],
+["எண் எத்தனை வகைப்படும்?",["1","2","3","4"],1],
+["இடம் எத்தனை வகைப்படும்?",["2","3","4","5"],1],
+["தன்மை என்பது எந்த இடத்தைக் குறிக்கும்?",["முன்னிலை","படர்க்கை","தன்னை","பிறர்"],2],
+["'மாணவன் படித்தான்' இதில் வினைச்சொல் எது?",["மாணவன்","படித்தான்","அவன்","பாடம்"],1],
+["'அழகான மலர்' இதில் உரிச்சொல் எது?",["அழகான","மலர்","இது","அந்த"],0]
+
+]
+},
+
+{
+name:"பொருளிலக்கணம்",
+questions:[
+
+["பொருளிலக்கணம் எதைப் பற்றிக் கூறுகிறது?",["எழுத்து","சொல்","வாழ்க்கை ஒழுக்கம்","அசை"],2],
+["அகப்பொருள் எதனுடன் தொடர்புடையது?",["போர்","காதல்","வாணிகம்","கல்வி"],1],
+["புறப்பொருள் எதனுடன் தொடர்புடையது?",["காதல்","அகம்","வீரம் மற்றும் புகழ்","கனவு"],2],
+["அகத்திணைகள் மொத்தம் எத்தனை?",["5","6","7","8"],2],
+["ஐந்திணைகளில் ஒன்று எது?",["குறிஞ்சி","வெட்சி","வாகை","காஞ்சி"],0],
+["குறிஞ்சித் திணைக்குரிய உரிப்பொருள் எது?",["இருத்தல்","புணர்தல்","இரங்கல்","ஊடல்"],1],
+["முல்லைத் திணைக்குரிய உரிப்பொருள் எது?",["பிரிதல்","இருத்தல்","ஊடல்","இரங்கல்"],1],
+["மருதத்திணைக்குரிய உரிப்பொருள் எது?",["ஊடல்","புணர்தல்","இரங்கல்","பிரிதல்"],0],
+["நெய்தல் திணைக்குரிய உரிப்பொருள் எது?",["இருத்தல்","இரங்கல்","புணர்தல்","ஊடல்"],1],
+["பாலைத்திணைக்குரிய உரிப்பொருள் எது?",["பிரிதல்","இருத்தல்","ஊடல்","புணர்தல்"],0],
+["குறிஞ்சித் திணைக்குரிய நிலம் எது?",["கடல்","மலை","வயல்","காடு"],1],
+["முல்லைத் திணைக்குரிய நிலம் எது?",["காடு","மலை","கடல்","வயல்"],0],
+["புறத்திணைகள் மொத்தம் எத்தனை?",["5","6","7","8"],2],
+["புறத்திணைகளில் ஒன்று எது?",["முல்லை","குறிஞ்சி","வெட்சி","நெய்தல்"],2],
+["வாகைத் திணை எதனைக் குறிக்கிறது?",["வெற்றி","பிரிவு","காதல்","இரங்கல்"],0]
+
+]
+},
+
+{
+name:"யாப்பிலக்கணம்",
+questions:[
+
+["யாப்பிலக்கணம் எதனைப் பற்றிக் கூறுகிறது?",["எழுத்து வடிவம்","செய்யுள் அமைப்பு","சொற்பொருள்","உரைநடை"],1],
+["யாப்பின் உறுப்புகள் எத்தனை?",["4","5","6","7"],2],
+["யாப்பின் உறுப்புகளில் ஒன்று எது?",["அசை","திணை","பால்","வேற்றுமை"],0],
+["அசை எத்தனை வகைப்படும்?",["2","3","4","5"],0],
+["அசையின் வகைகள் எவை?",["குறில், நெடில்","நேர், நிரை","அகம், புறம்","வல்லினம், மெல்லினம்"],1],
+["சீர் உருவாகுவது எதனால்?",["எழுத்து","அசை","அடி","தளை"],1],
+["அடிகளின் தொகுப்பால் அமைவது எது?",["செய்யுள்","எழுத்து","சொல்","உரை"],0],
+["தொடை என்பது எதனுடன் தொடர்புடையது?",["ஒலி ஒற்றுமை","பொருள் வேறுபாடு","காலம்","திணை"],0],
+["தமிழில் பா வகைகள் எத்தனை?",["2","3","4","5"],2],
+["பா வகைகளில் ஒன்று எது?",["வெண்பா","குறிஞ்சி","மருதம்","ஆசிரியர்"],0],
+["வெண்பா வகைகளில் ஒன்று எது?",["குறள் வெண்பா","கலித்துறை","வஞ்சித்துறை","ஆசிரியத்துறை"],0],
+["ஈரசைச்சீர் எத்தனை வகைப்படும்?",["2","3","4","5"],2],
+["நேரசை என்பது எதனைக் குறிக்கும்?",["ஒரு அசை வகை","ஒரு திணை","ஒரு வேற்றுமை","ஒரு பா"],0],
+["செய்யுளின் ஓர் அடியில் அமைவது எது?",["சீர்","திணை","பால்","காலம்"],0],
+["யாப்பின் ஆறு உறுப்புகளில் கடைசி உறுப்பு எது?",["எழுத்து","அசை","அடி","தொடை"],3]
+
+]
+},
+
+{
+name:"அணியிலக்கணம்",
+questions:[
+
+["அணியிலக்கணம் எதனைப் பற்றிக் கூறுகிறது?",["எழுத்து","சொல்","அழகியல் உத்திகள்","வேற்றுமை"],2],
+["உவமை அணி என்பது எதனை அடிப்படையாகக் கொண்டது?",["ஒப்புமை","எதிர்மறை","காலம்","திணை"],0],
+["உவமை உருபுகளில் ஒன்று எது?",["போல","ஆனால்","எனவே","ஏனெனில்"],0],
+["'முகம் நிலவைப் போன்றது' இதில் அமைந்துள்ள அணி எது?",["உருவக அணி","உவமை அணி","சிலேடை அணி","தீவக அணி"],1],
+["உருவக அணி என்பது எதனைக் குறிக்கிறது?",["ஒப்புமையை மறைமுகமாக ஒன்றாக்கிக் கூறுதல்","எதிர்மறை கூறுதல்","வினா எழுப்புதல்","மறுத்தல்"],0],
+["உயர்வு நவிற்சி அணி என்பது எது?",["மிகைப்படுத்திக் கூறுதல்","குறைத்துக் கூறுதல்","நேரடியாகக் கூறுதல்","மறுத்துக் கூறுதல்"],0],
+["தற்குறிப்பேற்ற அணி என்பது எது?",["இயல்பான நிகழ்வில் கவிஞர் தன் குறிப்பை ஏற்றிக் கூறுதல்","ஒப்புமை கூறுதல்","மறுத்துக் கூறுதல்","வினா எழுப்புதல்"],0],
+["சிலேடை அணி என்பது எதனைக் குறிக்கும்?",["ஒரு சொல் பல பொருள் தருதல்","ஒரு சொல் ஒரு பொருள் தருதல்","எழுத்து மாற்றம்","காலம் காட்டுதல்"],0],
+["'அவள் முகம் தாமரை' என்பது எந்த அணிக்கு எடுத்துக்காட்டு?",["உவமை","உருவகம்","சிலேடை","வினா"],1],
+["தீவக அணி என்பது எதனை அடிப்படையாகக் கொண்டது?",["ஒரு சொல் பல இடங்களில் பொருள் விளக்குதல்","ஒலி மட்டும்","எழுத்து மட்டும்","காலம்"],0],
+["அணிகள் எதற்காகப் பயன்படுகின்றன?",["செய்யுளுக்கு அழகு சேர்க்க","எழுத்துகளை நீக்க","சொற்களைப் பிரிக்க","காலம் காட்ட"],0],
+["'மலைபோல் உயர்ந்தான்' இதில் உள்ள உவமை உருபு எது?",["மலை","போல்","உயர்ந்தான்","இல்லை"],1],
+["மடக்கணி எதனுடன் தொடர்புடையது?",["சொல் அல்லது எழுத்து மீண்டும் வருதல்","நிலம்","காலம்","பால்"],0],
+["உவமை அணியில் ஒப்பிடப்படும் பொருள் எது?",["உவமேயம்","வினை","வேற்றுமை","தளை"],0],
+["உருவக அணியில் உவமானமும் உவமேயமும் எவ்வாறு கூறப்படும்?",["வேறுபடுத்திக் கூறப்படும்","ஒன்றாகக் கூறப்படும்","மறைக்கப்படும்","நீக்கப்படும்"],1]
+
+]
+}
+
+];
+
+let sectionIndex = 0;
+let current = 0;
+let score = 0;
+let answered = false;
+
+function startQuiz(index) {
+ sectionIndex = index;
+ current = 0;
+ score = 0;
+
+ document.getElementById("home").style.display = "none";
+ document.getElementById("quizSection").style.display = "block";
+
+ document.getElementById("sectionTitle").innerText =
+ sections[index].name;
+
+ showQuestion();
+}
+
+function showQuestion() {
+ answered = false;
+
+ const q = sections[sectionIndex].questions[current];
+
+ document.getElementById("progress").innerText =
+ "வினா " + (current+1) + " / 15";
+
+ document.getElementById("question").innerText = q[0];
+
+ document.getElementById("feedback").innerText = "";
+ document.getElementById("result").innerText = "";
+ document.getElementById("nextBtn").hidden = true;
+ document.getElementById("restartBtn").hidden = true;
+
+ let html = "";
+
+ q[1].forEach((option,index) => {
+ html += `<button class="option"
+ onclick="checkAnswer(${index},this)">
+ ${option}
+ </button>`;
+ });
+
+ document.getElementById("options").innerHTML = html;
+}
+
+function checkAnswer(index,btn) {
+ if(answered) return;
+
+ answered = true;
+
+ const q = sections[sectionIndex].questions[current];
+ const correct = q[2];
+
+ const buttons = document.querySelectorAll(".option");
+
+ buttons.forEach((b,i) => {
+ b.disabled = true;
+
+ if(i === correct) {
+ b.classList.add("correct");
+ }
+ });
+
+ if(index === correct) {
+ score++;
+ document.getElementById("feedback").innerText =
+ "சரியான விடை! பாராட்டுகள்!";
+ } else {
+ btn.classList.add("wrong");
+ document.getElementById("feedback").innerText =
+ "சரியான விடை: " + q[1][correct];
+ }
+
+ document.getElementById("nextBtn").hidden = false;
+
+ document.getElementById("nextBtn").innerText =
+ current === 14 ? "மதிப்பெண் காண்க" : "அடுத்த வினா";
+}
+
+function nextQuestion() {
+ current++;
+
+ if(current < 15) {
+ showQuestion();
+ } else {
+ showResult();
+ }
+}
+
+function showResult() {
+ document.getElementById("progress").innerText =
+ "தேர்வு நிறைவு";
+
+ document.getElementById("question").innerText = "";
+ document.getElementById("options").innerHTML = "";
+ document.getElementById("feedback").innerText = "";
+
+ document.getElementById("nextBtn").hidden = true;
+
+ document.getElementById("result").innerHTML =
+ "உங்கள் மதிப்பெண்: " + score + " / 15" +
+ "<br><br>" +
+ (score >= 12 ? "மிகவும் சிறப்பு! 🌟" :
+ score >= 8 ? "நன்று! தொடர்ந்து பயிற்சி செய்யுங்கள்!" :
+ "மேலும் பயிற்சி செய்யுங்கள்!");
+
+ document.getElementById("restartBtn").hidden = false;
+}
+
+function restartQuiz() {
+ current = 0;
+ score = 0;
+ showQuestion();
+}
+
+function goHome() {
+ document.getElementById("quizSection").style.display = "none";
+ document.getElementById("home").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
